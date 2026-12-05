@@ -178,15 +178,16 @@
                                 </p>
                             </div>
 
-                            <!-- Photo file input -->
+                            <!-- Photo field: not part of this build -->
                             <div class="form-group">
                                 <label class="form-label" for="cand-photo">Profile Photo</label>
                                 <input class="form-input"
-                                       type="file"
+                                       type="text"
                                        id="cand-photo"
                                        name="photo"
-                                       accept="image/png, image/jpeg">
-                                <p class="form-help">PNG or JPG, maximum size 2 MB.</p>
+                                       placeholder="Not available in this release"
+                                       disabled>
+                                <p class="form-help">Photo upload is not part of this build (FR07); the profile is saved without a picture.</p>
                             </div>
 
                             <!-- Publish checkbox -->
@@ -233,7 +234,7 @@
                                     Make sure the student ID is real.
                                 </li>
                                 <li style="color: var(--color-ink-soft);">
-                                    Ask the person for a photo before publishing.
+                                    Check that the person agreed to run in this election.
                                 </li>
                                 <li style="color: var(--color-ink-soft);">
                                     Read the biography out loud one time.
@@ -253,8 +254,8 @@
                                 ?
                             </div>
                             <p class="text-muted">
-                                The preview appears here after you choose a file.
-                                The picture is saved together with the candidate profile.
+                                A picture is not part of this release.
+                                The candidate card shows the initials of the name instead.
                             </p>
                         </div>
                     </div>

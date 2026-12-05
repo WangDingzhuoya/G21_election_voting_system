@@ -13,7 +13,7 @@ A campus election website: administrators create elections and candidates, regis
    npm install
    ```
 
-3. Set the database address. Either create a file `.env`-style export in your shell:
+3. Set the database address. Either export it in your shell:
 
    ```bash
    # Windows (PowerShell)
@@ -23,7 +23,13 @@ A campus election website: administrators create elections and candidates, regis
    export MONGO_URI="mongodb://127.0.0.1:27017/emvs"
    ```
 
-   Or edit the default value in `server.js`. If you use MongoDB Atlas, paste your own connection string (it starts with `mongodb+srv://`). See `.env.example` for a template.
+   Or copy `.env.example` to `.env` and edit that file; the server reads it
+   when it starts. A value that is already set in the shell always wins over
+   the value in the file. If you use MongoDB Atlas, paste your own connection
+   string (it starts with `mongodb+srv://`).
+
+   `SESSION_SECRET` is optional. When it is not set, the server makes a random
+   session key at start-up, so every restart signs all users out.
 
 4. Start the server:
 
@@ -31,18 +37,21 @@ A campus election website: administrators create elections and candidates, regis
    npm start
    ```
 
+   `npm start` runs the server once. Use `npm run dev` instead while you are
+   working on the code; it restarts the server after every change.
+
 5. Open <http://localhost:8099> in a browser.
 
 ## How to Run the Tests
 
-The end-to-end script starts the real server against a temporary in-memory MongoDB, drives the whole voting main chain over HTTP and checks 42 behaviours: the one-vote rule (409), the role checks (403), the closed-poll rule (FR13), the hidden counts while voting is open (FR22), the anonymity of the stored ballot (FR16), the tie rule (FR21) and that every page loads.
+The end-to-end script starts the real server against a temporary in-memory MongoDB, drives the whole voting main chain over HTTP and checks 44 behaviours: the one-vote rule (409), the role checks (403), the open-poll rule (FR13), the hidden counts while voting is open (FR22), the anonymity of the stored ballot (FR16), the tie rule (FR21), the login error that does not reveal whether an account exists, and that every page loads.
 
 ```bash
 npm install
 npm test
 ```
 
-The script prints one line per check and ends with a summary, for example `42 passed, 0 failed`. It creates and removes its own temporary database, so it does not touch the data of a running server.
+The script prints one line per check and ends with a summary, for example `44 passed, 0 failed`. It creates and removes its own temporary database, so it does not touch the data of a running server.
 
 The first run downloads a temporary MongoDB binary for the test database (a few hundred MB, cached afterwards), so it needs a network connection once.
 

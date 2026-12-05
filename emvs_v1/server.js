@@ -4,10 +4,29 @@ const app = express();
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");   //encryption
 const crypto = require('crypto');
-const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/emvs'; //read the database address from the environment
-const sessionSecret = 'qwerty';
-const PORT = 8099;
+const fs = require('fs');
 const path = require('path');
+
+// Read the settings from a local .env file when there is one.
+// A value that is already set in the shell always wins over the file.
+function loadEnvFile(file) {
+    if (!fs.existsSync(file)) return;
+
+    fs.readFileSync(file, 'utf8').split(/\r?\n/).forEach(line => {
+        const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+        if (!match) return;
+
+        if (process.env[match[1]] === undefined) {
+            process.env[match[1]] = match[2].replace(/^["']|["']$/g, '');
+        }
+    });
+}
+
+loadEnvFile(path.join(__dirname, '.env'));
+
+const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/emvs'; //read the database address from the environment
+const sessionSecret = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'); //a random key per run unless one is given
+const PORT = 8099;
 
 
 mongoose.connect(mongoUri)
@@ -130,6 +149,11 @@ app.post('/register.html', async (req, res) => {
       return res.status(400).send('Please fill in all required fields!');
     }
 
+    // FR01: the length of the password is checked on the server, not only in the browser
+    if (password.length < 8) {
+      return res.status(400).send('The password must be at least 8 characters long.');
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
     
     
@@ -153,7 +177,12 @@ app.post('/register.html', async (req, res) => {
 `);
 
   } catch (err) {
-    res.status(500).send(err.message);
+    if (err.code === 11000) {
+      return res.status(400).send('That email address or student ID is already registered.');
+    }
+
+    console.error(err);
+    res.status(500).send('Registration failed, please try again.');
   }
 });
 
@@ -164,17 +193,14 @@ app.post('/login.html', async (req, res) => {
         const user = await User.findOne({ email })
             .select('+passwordHash');
 
-        if (!user) {
-            return res.status(404).send('User not found');
-        }
+        const match = user
+            ? await bcrypt.compare(password, user.passwordHash)
+            : false;
 
-        const match = await bcrypt.compare(
-            password,
-            user.passwordHash
-        );
-
+        // One general error for both cases, so the login page cannot be used
+        // to find out which email addresses have an account (FR01, NFR14)
         if (!match) {
-            return res.status(400).send('Wrong password');
+            return res.status(401).send('Email or password is wrong.');
         }
 
         // Save student information in session
@@ -486,17 +512,18 @@ app.post('/add-candidate.html', requireAdmin, async (req, res) => {
         res.redirect('/elections.html');
 
     } catch (err) {
-        res.status(500).send(err.message);
+        console.error(err);
+        res.status(500).send('Unable to add the candidate');
     }
 });
 
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Get live election statistics
 app.get('/api/election-stats', async (req, res) => {
     try {
         // Count registered students
-        const registeredVoters = await User.countDocuments();
+        const registeredVoters = await User.countDocuments({ role: 'voter' });
 
         // Count published candidates
         const candidates = await Candidate.countDocuments({

@@ -12,11 +12,12 @@ now.
   yet demonstrate by measurement.
 
 Counts: **6 built, 11 partly built, 13 not built** of the thirty
-functional requirements; **4 built, 6 partly built, 5 not verified**
+functional requirements; **5 built, 5 partly built, 5 not verified**
 of the fifteen non-functional requirements.
 
-The same table is printed as Appendix A and Appendix B of the project
-presentation.
+Appendix A and Appendix B of the project report print the same requirement
+identifiers with the full text of the specification and the status of this
+build.
 
 
 ## Functional requirements (FR01 – FR30)
@@ -70,7 +71,7 @@ presentation.
 | NFR10 | Counting 10,000 ballots finishes within 10 seconds | Product – Performance | Medium | Not verified |
 | NFR11 | A first-time voter logs in and votes within 3 minutes, checked with at least 5 test users | Product – Usability | Medium | Not verified |
 | NFR12 | Works in Chrome, Edge, Safari and Firefox, on screens from 360 px upward | Product – Portability | Medium | Partly |
-| NFR13 | GitHub repository with a README on how to install and run it; the link is the first line of the report | Organisational – Development | High | Partly |
+| NFR13 | GitHub repository with a README on how to install and run it; the link is the first line of the report | Organisational – Development | High | Built |
 | NFR14 | Personal data follows the Personal Data (Privacy) Ordinance Cap. 486: collect only what the election needs | External – Legislative | High | Partly |
 | NFR15 | ACM/IEEE Code of Ethics: no hidden function collects personal data or affects a result | External – Ethical | High | Built |
 
@@ -78,7 +79,7 @@ presentation.
 
 | Requirement | What is missing |
 |---|---|
-| FR01 | The member id and e-mail are not checked against an electoral roll — that is FR08 — and the eight-character password rule is only checked in the browser, not on the server. |
+| FR01 | The member id and e-mail are not checked against an electoral roll — that is FR08. The eight-character password rule is now checked on the server as well as in the browser, and a wrong login gives one general error that does not reveal whether the account exists. |
 | FR03 | Two roles are implemented (Voter, Election Administrator). The Auditor and System Administrator roles are not. |
 | FR06 | An election has a title, a description and a voting period, but no `seats` field, so every election has one seat. |
 | FR07 | Candidates can be added, but not edited or deleted, and there is no photo upload. |
@@ -86,7 +87,7 @@ presentation.
 | FR11 | Every member sees every election, because there is no roll to filter by. |
 | FR12 | The candidates are not sorted alphabetically. |
 | FR13 | The open period and the one-vote rule are enforced; the electoral roll is not checked. |
-| FR14 | The confirmation page exists, but only one candidate can be chosen because every election has one seat. |
+| FR14 | There is no separate confirmation page: the ballot is submitted in one step. Only one candidate can be chosen because every election has one seat. |
 | FR15 | The ballot and the "has voted" record are saved together, with a compensating delete if the ballot insert fails, but there is no audit entry in the same save. |
 | FR24 | The published result shows the votes, the percentage, the winner or the tie, and the number of ballots cast, but not the turnout. |
 
@@ -98,7 +99,6 @@ presentation.
 | NFR06 | Mongoose rejects malformed field values, but there is no explicit input sanitisation or an XSS test. |
 | NFR08 | MongoDB persists the ballots, but no restart test has been run. |
 | NFR12 | One responsive stylesheet covers the layout from 360 pixels upward; the four browsers have not been tested against each other. |
-| NFR13 | The README is in the repository and the report starts with the repository link; the change still has to be pushed before the submission. |
 | NFR14 | Only the member id, name and e-mail are collected, and the account lock is not in place; the retention job that deletes the roll after publication is FR30 and is not built. |
 
 NFR05, NFR07, NFR09, NFR10 and NFR11 need measurement or an external

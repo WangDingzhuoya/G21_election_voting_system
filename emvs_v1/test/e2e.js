@@ -1,6 +1,6 @@
 // End-to-end test for the EMVS build.
 // It starts the server against a temporary in-memory MongoDB, drives the
-// whole voting main chain over HTTP and checks 42 behaviours, including the
+// whole voting main chain over HTTP and checks 44 behaviours, including the
 // one-vote rule (HTTP 409), the anonymity of the stored ballot (FR16) and
 // the tie rule of FR21.
 // Run with: npm test
@@ -264,6 +264,25 @@ async function main() {
         const res = await fetch(BASE + '/' + page);
         check('page loads: ' + page, res.status === 200, 'status ' + res.status);
     }
+
+    // --- 13. a login error does not reveal whether the account exists ---
+    r = await fetch(BASE + '/login.html', {
+        method: 'POST', headers: FORM,
+        body: form({ email: 'voter@emvs.edu', password: 'wrong-password' })
+    });
+    const wrongPasswordStatus = r.status;
+    const wrongPasswordText = await r.text();
+
+    r = await fetch(BASE + '/login.html', {
+        method: 'POST', headers: FORM,
+        body: form({ email: 'no-such-account@campus.edu', password: 'wrong-password' })
+    });
+    const unknownAccountStatus = r.status;
+    const unknownAccountText = await r.text();
+
+    check('wrong password is refused (401)', wrongPasswordStatus === 401, 'status ' + wrongPasswordStatus);
+    check('the login error does not reveal whether the account exists',
+        unknownAccountStatus === 401 && wrongPasswordText === unknownAccountText);
 
     await mongoose.disconnect();
     server.kill();
